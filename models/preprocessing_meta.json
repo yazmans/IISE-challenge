@@ -1,0 +1,34 @@
+{
+  "variables_predictoras": [
+    "Operador_Agrupado",
+    "Tipo_Motor",
+    "Bloque_Horario",
+    "km",
+    "peso",
+    "Velocidad_Promedio_kmh"
+  ],
+  "categorical_columns": [
+    "Operador_Agrupado",
+    "Tipo_Motor",
+    "Bloque_Horario"
+  ],
+  "numeric_columns": [
+    "km",
+    "peso",
+    "Velocidad_Promedio_kmh"
+  ],
+  "one_hot_encoded": true,
+  "outlier_method": "IQR (1.5 * IQR)",
+  "outlier_columns": [
+    "Velocidad_Promedio_kmh",
+    "Litros",
+    "Duracion_Viaje_Horas"
+  ],
+  "reference_driver": "NUEVO_O_INFRECUENTE",
+  "driver_frequency_threshold": 3,
+  "model_params": {
+    "n_estimators": 150,
+    "max_depth": 10,
+    "random_state": 42
+  }
+}

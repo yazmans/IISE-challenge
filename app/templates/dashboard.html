@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Transportes Orta{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <i class="fas fa-chart-line"></i>
+        <div>
+            <h1>Dashboard Ejecutivo</h1>
+            <p class="page-subtitle">Resumen de rendimiento de flota y ahorro de combustible</p>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card success">
+        <div class="kpi-header">
+            <div>
+                <p class="kpi-label">Ahorro Mensual Estimado</p>
+                <h2 class="kpi-value">{{ "%.1f"|format(kpis.savings_liters) }} <span class="kpi-unit">L</span></h2>
+                <p style="color: var(--success); font-weight: 600; margin-top: 0.5rem;">
+                    ${{ "{:,.2f}".format(kpis.savings_cost) }} MXN
+                </p>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-piggy-bank"></i></div>
+        </div>
+    </div>
+
+    <div class="kpi-card accent">
+        <div class="kpi-header">
+            <div>
+                <p class="kpi-label">Eficiencia Promedio</p>
+                <h2 class="kpi-value">{{ "%.2f"|format(kpis.fleet_efficiency) }} <span class="kpi-unit">L/100km</span></h2>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-gauge-high"></i></div>
+        </div>
+    </div>
+
+    <div class="kpi-card accent">
+        <div class="kpi-header">
+            <div>
+                <p class="kpi-label">Conductores Liga Oro</p>
+                <h2 class="kpi-value">{{ kpis.gold_drivers }}</h2>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
+        </div>
+    </div>
+
+    <div class="kpi-card warning">
+        <div class="kpi-header">
+            <div>
+                <p class="kpi-label">Inspecciones Este Mes</p>
+                <h2 class="kpi-value">{{ kpis.inspections_month }}</h2>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-clipboard-check"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <!-- Top 10 Drivers Chart -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-star"></i> Top 10 Conductores por Eficiencia</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="topDriversChart" height="300"></canvas>
+        </div>
+    </div>
+
+    <!-- League Distribution -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-medal"></i> Distribución de Ligas</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="leagueChart" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <!-- Leaderboard -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-ranking-star"></i> Tabla de Líderes</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="leaderboardChart" height="400"></canvas>
+        </div>
+    </div>
+
+    <!-- Inspection Status -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-tools"></i> Estado de Inspecciones</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="inspectionChart" height="400"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Recent Trips -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-route"></i> Viajes Recientes</h3>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Conductor</th>
+                        <th>Turno</th>
+                        <th>Ahorro (L)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trip in recent_trips %}
+                    <tr>
+                        <td>{{ trip.driver_name[:25] }}</td>
+                        <td><span class="badge badge-primary">{{ trip.turno }}</span></td>
+                        <td style="color: {% if (trip.litros_ideal - trip.litros_real) > 0 %}var(--success){% else %}var(--danger){% endif %}; font-weight: 600;">
+                            {{ "%.1f"|format(trip.litros_ideal - trip.litros_real) if trip.litros_ideal else 'N/A' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Inspections Needing Attention -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Inspecciones Requeridas</h3>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Unidad</th>
+                        <th>Conductor</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inspection in recent_inspections %}
+                    <tr>
+                        <td><strong>{{ inspection.truck_id }}</strong></td>
+                        <td>{{ inspection.driver_name[:25] }}</td>
+                        <td>
+                            {% if inspection.status == 'Crítico' %}
+                            <span class="badge badge-danger">{{ inspection.status }}</span>
+                            {% else %}
+                            <span class="badge badge-warning">{{ inspection.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Pass data to dashboard.js - MUST be defined BEFORE dashboard.js loads
+    const dashboardData = {
+        topDrivers: {{ top_drivers|tojson }},
+        leaderboard: {{ leaderboard|tojson }},
+        leagueDist: {{ league_dist|tojson }},
+        inspectionStatus: {{ inspection_status|tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

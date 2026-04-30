@@ -1,0 +1,33 @@
+{
+  "points_rules": {
+    "saved_more_than_2L": 10,
+    "saved_0_to_2L": 5,
+    "wasted_less_than_3L": 0,
+    "wasted_3L_or_more": -5
+  },
+  "thresholds": {
+    "save_threshold": -2,
+    "neutral_upper": 3
+  },
+  "leagues": {
+    "gold_pct": 0.25,
+    "silver_pct": 0.5
+  },
+  "shifts": {
+    "official_shifts": [
+      "Turno_4AM",
+      "Turno_5AM",
+      "Turno_6AM",
+      "Turno_9PM"
+    ],
+    "time_blocks": [
+      "Madrugada_4_a_6",
+      "Noche",
+      "D\u00eda_Normal"
+    ]
+  },
+  "constraints": {
+    "min_rest_hours": 24,
+    "contingency_buffer_liters": 3.0
+  }
+}

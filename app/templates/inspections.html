@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Inspecciones - Transportes Orta{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <i class="fas fa-clipboard-check"></i>
+        <div>
+            <h1>Registro de Inspecciones</h1>
+            <p class="page-subtitle">Control de condición vehicular pre y post viaje</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Left: Inspection Form -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-plus-circle"></i> Nueva Inspección</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <!-- Basic Info -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required">Conductor</label>
+                        <select name="driver_name" class="form-control" required>
+                            <option value="">Seleccionar...</option>
+                            {% for driver in drivers %}
+                            <option value="{{ driver.nombre }}">{{ driver.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Unidad</label>
+                        <input type="text" name="truck_id" class="form-control" placeholder="ej. 2934" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required">Fecha</label>
+                        <input type="date" name="fecha" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Hora</label>
+                        <input type="time" name="hora" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Tipo de Inspección</label>
+                    <select name="tipo" class="form-control" required>
+                        <option value="Pre-viaje">Pre-viaje</option>
+                        <option value="Post-viaje">Post-viaje</option>
+                    </select>
+                </div>
+
+                <!-- Tires -->
+                <h4 style="margin-top: 1.5rem; margin-bottom: 1rem; font-size: 1.1rem;">Condición de Llantas</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Eje 1</label>
+                        <select name="llantas_eje1" class="form-control">
+                            {% for cond in config.TIRE_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eje 2</label>
+                        <select name="llantas_eje2" class="form-control">
+                            {% for cond in config.TIRE_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Eje 3</label>
+                        <select name="llantas_eje3" class="form-control">
+                            {% for cond in config.TIRE_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eje 4</label>
+                        <select name="llantas_eje4" class="form-control">
+                            {% for cond in config.TIRE_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Spare Parts Checklist -->
+                <h4 style="margin-top: 1.5rem; margin-bottom: 1rem; font-size: 1.1rem;">Inventario de Refacciones</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    {% for item in config.SPARE_PARTS_CHECKLIST %}
+                    <div class="form-check">
+                        <input type="checkbox" name="{{ item|lower|replace(' ', '_')|replace('ó', 'o')|replace('í', 'i') }}" class="form-check-input" id="{{ item|lower|replace(' ', '_') }}" checked>
+                        <label class="form-check-label" for="{{ item|lower|replace(' ', '_') }}">{{ item }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Maintenance -->
+                <h4 style="margin-top: 1.5rem; margin-bottom: 1rem; font-size: 1.1rem;">Estado de Mantenimiento</h4>
+                <div class="form-group">
+                    <label class="form-label">Último Cambio de Aceite</label>
+                    <input type="text" name="ultimo_cambio_aceite" class="form-control" placeholder="ej. 10000 km o 15/03/2026">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Frenos</label>
+                        <select name="condicion_frenos" class="form-control">
+                            {% for cond in config.BRAKE_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Luces</label>
+                        <select name="condicion_luces" class="form-control">
+                            {% for cond in config.LIGHT_CONDITIONS %}
+                            <option value="{{ cond }}">{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observaciones del Motor</label>
+                    <textarea name="observaciones_motor" class="form-control" placeholder="Ruidos, vibraciones, fugas..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observaciones Generales</label>
+                    <textarea name="observaciones_generales" class="form-control" placeholder="Cualquier otro detalle relevante..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg" style="width: 100%;">
+                    <i class="fas fa-save"></i> Registrar Inspección
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Recent Inspections -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-history"></i> Inspecciones Recientes</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-container" style="max-height: 800px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Unidad</th>
+                            <th>Conductor</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inspection in recent_inspections %}
+                        <tr>
+                            <td>{{ inspection.fecha }}</td>
+                            <td><strong>{{ inspection.truck_id }}</strong></td>
+                            <td>{{ inspection.driver_name[:25] }}</td>
+                            <td>
+                                <span class="badge {% if inspection.tipo == 'Pre-viaje' %}badge-primary{% else %}badge-warning{% endif %}">
+                                    {{ inspection.tipo }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if inspection.status == 'Bueno' %}
+                                <span class="badge badge-success">{{ inspection.status }}</span>
+                                {% elif inspection.status == 'Crítico' %}
+                                <span class="badge badge-danger">{{ inspection.status }}</span>
+                                {% else %}
+                                <span class="badge badge-warning">{{ inspection.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-fill date and time with current values
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set today's date
+        const dateInput = document.querySelector('input[name="fecha"]');
+        if (dateInput && !dateInput.value) {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+        }
+
+        // Set current time
+        const timeInput = document.querySelector('input[name="hora"]');
+        if (timeInput && !timeInput.value) {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hours}:${minutes}`;
+        }
+    });
+</script>
+{% endblock %}

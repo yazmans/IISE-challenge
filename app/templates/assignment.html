@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Asignación de Operadores - Transportes Orta{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <i class="fas fa-users-cog"></i>
+        <div>
+            <h1>Asignación de Operadores & Recompensas</h1>
+            <p class="page-subtitle">Optimización basada en ML y sistema de ligas</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+    <!-- Left Column: Form & Results -->
+    <div>
+        <!-- Trip Parameters Form -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-route"></i> Parámetros del Viaje</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="assignmentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Distancia (km)</label>
+                            <input type="number" name="km" class="form-control" value="{{ config.DEFAULT_TRIP.km }}" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Carga (ton)</label>
+                            <input type="number" name="peso" class="form-control" value="{{ config.DEFAULT_TRIP.peso }}" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Velocidad Promedio (km/h)</label>
+                            <input type="number" name="velocidad" class="form-control" value="{{ config.DEFAULT_TRIP.velocidad_promedio }}" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Tipo de Motor</label>
+                            <select name="tipo_motor" class="form-control" required>
+                                {% for motor in config.MOTOR_TYPES %}
+                                <option value="{{ motor }}" {% if motor == '14L WEICHAI' %}selected{% endif %}>{{ motor }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Bloque Horario</label>
+                        <select name="bloque_horario" class="form-control" required>
+                            {% for bloque in config.SHIFTS.time_blocks %}
+                            <option value="{{ bloque }}">{{ bloque.replace('_', ' ') }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                        <i class="fas fa-calculator"></i> Calcular Asignación Óptima
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        {% if results %}
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-ranking-star"></i> Recomendaciones de Asignación</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Conductor</th>
+                                <th>Liga</th>
+                                <th>Combustible Predicho (L)</th>
+                                <th>Ahorro vs Ideal (L)</th>
+                                <th>Puntos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td><strong>{{ result.rank }}</strong></td>
+                                <td>{{ result.driver_name }}</td>
+                                <td>
+                                    {% if result.league == 'Oro' %}
+                                    <span class="badge badge-gold">🥇 Oro</span>
+                                    {% elif result.league == 'Plata' %}
+                                    <span class="badge badge-silver">🥈 Plata</span>
+                                    {% else %}
+                                    <span class="badge badge-bronze">🥉 Bronce</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ result.predicted_fuel }}</strong></td>
+                                <td style="color: {% if result.savings > 0 %}var(--success){% else %}var(--danger){% endif %}; font-weight: 600;">
+                                    {{ result.savings }}
+                                </td>
+                                <td>
+                                    {% if result.points > 0 %}
+                                    <span class="badge badge-success">+{{ result.points }}</span>
+                                    {% elif result.points < 0 %}
+                                    <span class="badge badge-danger">{{ result.points }}</span>
+                                    {% else %}
+                                    <span class="badge">{{ result.points }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Leaderboard & Gold Benefits -->
+    <div>
+        <!-- Leaderboard -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-trophy"></i> Tabla de Líderes</h3>
+            </div>
+            <div class="card-body">
+                <table style="font-size: 0.9rem;">
+                    <thead>
+                        <tr>
+                            <th>Conductor</th>
+                            <th>Puntos</th>
+                            <th>Liga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in leaderboard %}
+                        <tr>
+                            <td>{{ driver.nombre[:20] }}</td>
+                            <td><strong>{{ driver.total_points }}</strong></td>
+                            <td>
+                                {% if driver.league == 'Oro' %}
+                                <span class="badge badge-gold">Oro</span>
+                                {% elif driver.league == 'Plata' %}
+                                <span class="badge badge-silver">Plata</span>
+                                {% else %}
+                                <span class="badge badge-bronze">Bronce</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Gold League Benefits -->
+        {% if gold_drivers %}
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-star"></i> Beneficios Liga Oro</h3>
+            </div>
+            <div class="card-body">
+                {% for driver in gold_drivers[:3] %}
+                <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--gray-50); border-radius: var(--border-radius); border-left: 4px solid var(--accent-color);">
+                    <h4 style="font-size: 1rem; margin-bottom: 0.75rem;">{{ driver.nombre[:25] }}</h4>
+                    <p style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 0.5rem;">Turnos Recomendados:</p>
+                    {% for option in driver.schedule_options %}
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--gray-200);">
+                        <span style="font-weight: 500;">{{ option.rank }}. {{ option.time_block }}</span>
+                        <span style="color: var(--success); font-weight: 600;">{{ option.predicted_liters }} L</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
