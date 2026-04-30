@@ -684,3 +684,65 @@ tbody td {
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================================================
+   ASSIGNMENT PAGE RESPONSIVE LAYOUT
+   ======================================================================== */
+
+/* Sticky sidebar for assignment page */
+.assignment-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.assignment-left {
+    min-width: 0; /* Allows grid item to shrink below content size */
+}
+
+.assignment-right {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+}
+
+/* Smooth scrollbar for sticky sidebar */
+.assignment-right::-webkit-scrollbar {
+    width: 8px;
+}
+
+.assignment-right::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 4px;
+}
+
+.assignment-right::-webkit-scrollbar-thumb {
+    background: var(--gray-400);
+    border-radius: 4px;
+}
+
+.assignment-right::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-500);
+}
+
+/* Make assignment layout responsive */
+@media (max-width: 1400px) {
+    .assignment-layout {
+        grid-template-columns: 1fr 350px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .assignment-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .assignment-right {
+        position: relative;
+        top: 0;
+        max-height: none;
+        overflow-y: visible;
+    }
+}

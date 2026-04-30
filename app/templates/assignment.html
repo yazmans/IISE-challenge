@@ -13,9 +13,9 @@
     </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+<div class="assignment-layout">
     <!-- Left Column: Form & Results -->
-    <div>
+    <div class="assignment-left">
         <!-- Trip Parameters Form -->
         <div class="card">
             <div class="card-header">
@@ -26,24 +26,24 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label required">Distancia (km)</label>
-                            <input type="number" name="km" class="form-control" value="{{ config.DEFAULT_TRIP.km }}" step="0.1" required>
+                            <input type="number" name="km" class="form-control" value="{{ form_values.km }}" step="0.1" required>
                         </div>
                         <div class="form-group">
                             <label class="form-label required">Carga (ton)</label>
-                            <input type="number" name="peso" class="form-control" value="{{ config.DEFAULT_TRIP.peso }}" step="0.1" required>
+                            <input type="number" name="peso" class="form-control" value="{{ form_values.peso }}" step="0.1" required>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label required">Velocidad Promedio (km/h)</label>
-                            <input type="number" name="velocidad" class="form-control" value="{{ config.DEFAULT_TRIP.velocidad_promedio }}" step="0.1" required>
+                            <input type="number" name="velocidad" class="form-control" value="{{ form_values.velocidad }}" step="0.1" required>
                         </div>
                         <div class="form-group">
                             <label class="form-label required">Tipo de Motor</label>
                             <select name="tipo_motor" class="form-control" required>
                                 {% for motor in config.MOTOR_TYPES %}
-                                <option value="{{ motor }}" {% if motor == '14L WEICHAI' %}selected{% endif %}>{{ motor }}</option>
+                                <option value="{{ motor }}" {% if motor == form_values.tipo_motor %}selected{% endif %}>{{ motor }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -53,7 +53,7 @@
                         <label class="form-label required">Bloque Horario</label>
                         <select name="bloque_horario" class="form-control" required>
                             {% for bloque in config.SHIFTS.time_blocks %}
-                            <option value="{{ bloque }}">{{ bloque.replace('_', ' ') }}</option>
+                            <option value="{{ bloque }}" {% if bloque == form_values.bloque_horario %}selected{% endif %}>{{ bloque.replace('_', ' ') }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -72,8 +72,8 @@
                 <h3 class="card-title"><i class="fas fa-ranking-star"></i> Recomendaciones de Asignación</h3>
             </div>
             <div class="card-body">
-                <div class="table-container">
-                    <table>
+                <div class="table-container" style="overflow-x: auto;">
+                    <table style="min-width: 100%;">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -122,7 +122,7 @@
     </div>
 
     <!-- Right Column: Leaderboard & Gold Benefits -->
-    <div>
+    <div class="assignment-right">
         <!-- Leaderboard -->
         <div class="card">
             <div class="card-header">

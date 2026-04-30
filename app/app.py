@@ -91,6 +91,15 @@ def assignment():
     leaderboard = None
     gold_drivers = []
 
+    # Initialize form values (will be used to preserve form state)
+    form_values = {
+        'km': config.DEFAULT_TRIP['km'],
+        'peso': config.DEFAULT_TRIP['peso'],
+        'velocidad': config.DEFAULT_TRIP['velocidad_promedio'],
+        'tipo_motor': config.MOTOR_TYPES[1],
+        'bloque_horario': config.SHIFTS['time_blocks'][0]
+    }
+
     if request.method == 'POST':
         # Get form data
         km = float(request.form.get('km', config.DEFAULT_TRIP['km']))
@@ -98,6 +107,15 @@ def assignment():
         velocidad = float(request.form.get('velocidad', config.DEFAULT_TRIP['velocidad_promedio']))
         tipo_motor = request.form.get('tipo_motor', config.MOTOR_TYPES[1])
         bloque_horario = request.form.get('bloque_horario', config.SHIFTS['time_blocks'][0])
+
+        # Update form_values to preserve submitted values
+        form_values = {
+            'km': km,
+            'peso': peso,
+            'velocidad': velocidad,
+            'tipo_motor': tipo_motor,
+            'bloque_horario': bloque_horario
+        }
 
         # Get all available drivers
         all_drivers = db.get_all_drivers()
@@ -176,7 +194,8 @@ def assignment():
                          config=config,
                          results=results,
                          leaderboard=leaderboard,
-                         gold_drivers=gold_drivers)
+                         gold_drivers=gold_drivers,
+                         form_values=form_values)
 
 # ----------------------------------------------------------------------------
 # PAGE 2: VEHICLE INSPECTIONS
